@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Комикс</title>
+<title>Комиксы</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -37,26 +37,51 @@
     background: #4e9af1; color: #fff;
     cursor: pointer; width: 200px;
   }
-  #gate button:active { transform: scale(.98); }
   #err { color: #ff6b6b; margin-top: 14px; height: 20px; font-size: 14px; }
 
-  /* ---- Сам сайт ---- */
-  #content { display: none; max-width: 720px; margin: 0 auto; padding: 24px; }
-  #content h1 { font-weight: 600; }
-  #content img {
-    max-width: 100%; border-radius: 12px;
-    display: block; margin: 16px 0;
+  /* ---- Приложение ---- */
+  #app { max-width: 900px; margin: 0 auto; padding: 24px; }
+
+  /* Меню */
+  #menu h1 { font-weight: 600; margin-top: 0; }
+  .covers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
-  #content p { line-height: 1.6; color: #c8ccd8; }
+  @media (min-width: 600px) { .covers { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 900px) { .covers { grid-template-columns: repeat(4, 1fr); } }
 
-  /* ---- Страницы ---- */
-  .page { display: none; }
-  .page.active { display: block; }
+  .cover {
+    cursor: pointer; border-radius: 12px; overflow: hidden;
+    background: #1c1f2b; transition: transform .15s;
+  }
+  .cover:hover { transform: translateY(-3px); }
+  .cover img {
+    width: 100%; aspect-ratio: 2 / 3; object-fit: cover;
+    display: block;
+  }
+  .cover .title { padding: 10px 12px; font-size: 15px; font-weight: 500; }
 
-  /* ---- Навигация ---- */
+  /* Читалка */
+  #reader { display: none; }
+  .reader-head {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .reader-head button {
+    padding: 8px 14px; font-size: 14px; border: none; border-radius: 8px;
+    background: #2a2e3d; color: #eaeaea; cursor: pointer;
+  }
+  .reader-head button:hover { background: #3a3f52; }
+  .reader-head h2 { margin: 0; font-size: 18px; font-weight: 500; }
+
+  #reader-img {
+    max-width: 100%; border-radius: 12px; display: block; margin: 0 auto;
+  }
+
   .nav {
     display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; margin-top: 32px; padding-top: 20px;
+    gap: 12px; margin-top: 20px; padding-top: 16px;
     border-top: 1px solid #2a2e3d;
   }
   .nav button {
@@ -80,87 +105,168 @@
   <div id="err"></div>
 </div>
 
-<!-- Сам сайт -->
-<div id="content">
+<!-- Приложение -->
+<div id="app" style="display:none">
 
-  <!-- Страница 1 -->
-  <div class="page active" data-page="1">
-    <h1>Комикс — часть 1</h1>
-    <img src="photos/1.jpg" alt="">
-    <img src="photos/2.jpg" alt="">
-    <img src="photos/3.jpg" alt="">
-    <img src="photos/4.jpg" alt="">
-    <img src="photos/5.jpg" alt="">
+  <!-- Меню с обложками -->
+  <div id="menu">
+    <h1>Комиксы</h1>
+    <div class="covers" id="covers"></div>
   </div>
 
-  <!-- Страница 2 -->
-  <div class="page" data-page="2">
-    <h1>Комикс — часть 2</h1>
-    <img src="photos/6.jpg" alt="">
-    <img src="photos/7.jpg" alt="">
-    <img src="photos/8.jpg" alt="">
-    <img src="photos/9.jpg" alt="">
-    <img src="photos/10.jpg" alt="">
-  </div>
-
-  <!-- Добавляйте новые страницы по образцу выше -->
-
-  <!-- Навигация (одна на все страницы) -->
-  <div class="nav">
-    <button id="prev" onclick="go(-1)">← Назад</button>
-    <span class="counter" id="counter"></span>
-    <button id="next" onclick="go(1)">Вперёд →</button>
+  <!-- Читалка -->
+  <div id="reader">
+    <div class="reader-head">
+      <button onclick="goMenu()">← Все комиксы</button>
+      <h2 id="reader-title"></h2>
+    </div>
+    <img id="reader-img" src="" alt="">
+    <div class="nav">
+      <button id="prev" onclick="go(-1)">← Назад</button>
+      <span class="counter" id="counter"></span>
+      <button id="next" onclick="go(1)">Вперёд →</button>
+    </div>
   </div>
 
 </div>
 
 <script>
-  const SECRET = "1234";
+const SECRET = "1234";
 
-  /* ---- вход ---- */
-  function unlock() {
-    const input = document.getElementById('code').value;
-    const err = document.getElementById('err');
+/* ============================================================
+   ВАШИ КОМИКСЫ.
+   cover — обложка (видна в меню)
+   pages — картинки комикса по порядку
+   Чтобы добавить комикс — скопируйте объект { ... }, поменяйте
+   id, title, cover и pages. Порядок в массиве = порядок в меню.
+   ============================================================ */
+const COMICS = [
+  {
+    id: 'c1',
+    title: 'Комикс 1',
+    cover: 'photos/covers/1.jpg',
+    pages: [
+      'photos/c1/1.jpg',
+      'photos/c1/2.jpg',
+      'photos/c1/3.jpg',
+      'photos/c1/4.jpg',
+      'photos/c1/5.jpg',
+      // ...добавьте сколько нужно
+    ]
+  },
+  {
+    id: 'c2',
+    title: 'Комикс 2',
+    cover: 'photos/covers/2.jpg',
+    pages: [
+      'photos/c2/1.jpg',
+      'photos/c2/2.jpg',
+      'photos/c2/3.jpg',
+    ]
+  },
+  {
+    id: 'c3',
+    title: 'Комикс 3',
+    cover: 'photos/covers/3.jpg',
+    pages: [ 'photos/c3/1.jpg' ]
+  },
+  // ... добавьте c4…c10 по образцу
+];
 
-    if (input === SECRET) {
-      localStorage.setItem('ok', '1');
-      showContent();
-    } else {
-      err.textContent = 'Неверный код';
-      document.getElementById('code').value = '';
-    }
+/* ========================= логика ========================= */
+
+function unlock() {
+  const v = document.getElementById('code').value;
+  if (v === SECRET) {
+    localStorage.setItem('ok', '1');
+    showApp();
+  } else {
+    document.getElementById('err').textContent = 'Неверный код';
+    document.getElementById('code').value = '';
   }
+}
+document.getElementById('code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlock();
+});
 
-  function showContent() {
-    document.getElementById('gate').style.display = 'none';
-    document.getElementById('content').style.display = 'block';
-    render();
-  }
+function showApp() {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  buildMenu();
+  route();
+}
 
-  // Если уже входил раньше — не спрашиваем заново
-  if (localStorage.getItem('ok') === '1') showContent();
-
-  document.getElementById('code').addEventListener('keydown', e => {
-    if (e.key === 'Enter') unlock();
+function buildMenu() {
+  const wrap = document.getElementById('covers');
+  wrap.innerHTML = '';
+  COMICS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    el.innerHTML = `
+      <img src="${c.cover}" alt="" loading="lazy">
+      <div class="title">${c.title}</div>
+    `;
+    el.onclick = () => { location.hash = '#/' + c.id; };
+    wrap.appendChild(el);
   });
+}
 
-  /* ---- навигация ---- */
-  const pages = [...document.querySelectorAll('.page')];
-  let current = 0;
+let currentComic = null;
+let currentPage = 0;
 
-  function go(step) {
-    current = Math.min(Math.max(current + step, 0), pages.length - 1);
-    render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function route() {
+  const hash = location.hash.replace(/^#\/?/, '');
+  if (!hash || hash === 'menu') {
+    showMenuView();
+    return;
   }
+  const comic = COMICS.find(c => c.id === hash);
+  if (comic) openComic(comic);
+  else showMenuView();
+}
+window.addEventListener('hashchange', route);
 
-  function render() {
-    pages.forEach((p, i) => p.classList.toggle('active', i === current));
-    document.getElementById('counter').textContent =
-      `${current + 1} из ${pages.length}`;
-    document.getElementById('prev').disabled = current === 0;
-    document.getElementById('next').disabled = current === pages.length - 1;
-  }
+function showMenuView() {
+  document.getElementById('menu').style.display = 'block';
+  document.getElementById('reader').style.display = 'none';
+}
+
+function goMenu() { location.hash = '#menu'; }
+
+function openComic(comic) {
+  currentComic = comic;
+  currentPage = 0;
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('reader').style.display = 'block';
+  document.getElementById('reader-title').textContent = comic.title;
+  renderPage();
+}
+
+function renderPage() {
+  if (!currentComic || !currentComic.pages.length) return;
+  const total = currentComic.pages.length;
+  document.getElementById('reader-img').src = currentComic.pages[currentPage];
+  document.getElementById('counter').textContent = `${currentPage + 1} из ${total}`;
+  document.getElementById('prev').disabled = currentPage === 0;
+  document.getElementById('next').disabled = currentPage === total - 1;
+}
+
+function go(step) {
+  if (!currentComic) return;
+  currentPage = Math.min(Math.max(currentPage + step, 0), currentComic.pages.length - 1);
+  renderPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Стрелки ← → на клавиатуре
+document.addEventListener('keydown', e => {
+  if (document.getElementById('reader').style.display !== 'block') return;
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+
+// Автовход, если код уже вводили
+if (localStorage.getItem('ok') === '1') showApp();
 </script>
 </body>
 </html>
