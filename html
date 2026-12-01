@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Защищённый сайт</title>
+<style>
+  #gate {
+    position: fixed; inset: 0;
+    background: #1a1a2e;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; z-index: 9999;
+    font-family: sans-serif; color: #fff;
+  }
+  #gate input {
+    padding: 12px 16px; font-size: 18px; border-radius: 8px;
+    border: none; text-align: center; letter-spacing: 6px;
+    width: 180px; margin-top: 12px;
+  }
+  #gate button {
+    margin-top: 12px; padding: 10px 24px; font-size: 16px;
+    border: none; border-radius: 8px; background: #4e9af1;
+    color: #fff; cursor: pointer;
+  }
+  #error { color: #ff6b6b; margin-top: 10px; height: 20px; }
+  #content { display: none; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h2>Введите код доступа</h2>
+  <input id="codeInput" type="password" maxlength="4" inputmode="numeric" autofocus>
+  <button onclick="checkCode()">Войти</button>
+  <div id="error"></div>
+</div>
+
+<div id="content">
+  <!-- Здесь ваш настоящий сайт -->
+  <h1>Добро пожаловать!</h1>
+  <p>Это защищённый контент.</p>
+</div>
+
+<script>
+  const SECRET = "1234"; // ← ваш код
+
+  function checkCode() {
+    const input = document.getElementById('codeInput').value;
+    if (input === SECRET) {
+      sessionStorage.setItem('accessGranted', '1');
+      showContent();
+    } else {
+      document.getElementById('error').textContent = 'Неверный код';
+      document.getElementById('codeInput').value = '';
+    }
+  }
+
+  function showContent() {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+  }
+
+  // Если уже вводили код в этой сессии — не спрашиваем заново
+  if (sessionStorage.getItem('accessGranted') === '1') showContent();
+
+  // Вход по Enter
+  document.getElementById('codeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkCode();
+  });
+</script>
+
+</body>
+</html>
