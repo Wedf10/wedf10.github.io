@@ -77,6 +77,8 @@
 
   #reader-img {
     max-width: 100%; border-radius: 12px; display: block; margin: 0 auto;
+    touch-action: pan-y;
+    -webkit-user-select: none; user-select: none;
   }
 
   .nav {
@@ -131,7 +133,26 @@
 </div>
 
 <script>
-const SECRET = "1234";
+/* ========================= настройки ========================= */
+const SECRET = "1234";              // код доступа
+const STORAGE_KEY = "comics_ok";    // ключ в localStorage
+
+// Сколько помнить вход. Примеры:
+//   60 * 60 * 1000           — 1 час
+//   24 * 60 * 60 * 1000      — 1 день
+//   7 * 24 * 60 * 60 * 1000  — 7 дней
+const REMEMBER_MS =60 * 60 * 1000;
+
+// Продлевать срок при каждом визите? (true — да, false — фиксированный срок от входа)
+const SLIDING = true;
+
+// заглушка для отсутствующих картинок
+const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600">' +
+  '<rect width="100%" height="100%" fill="#2a2e3d"/>' +
+  '<text x="50%" y="50%" fill="#8b90a0" font-family="sans-serif" ' +
+  'font-size="20" text-anchor="middle">картинка не найдена</text></svg>'
+);
 
 /* ============================================================
    ВАШИ КОМИКСЫ.
@@ -146,138 +167,127 @@ const COMICS = [
     title: 'Комикс 1',
     cover: 'photos/covers/1.jpg',
     pages: [
-      'photos/c1/1.jpg',
-      'photos/c1/2.jpg',
-      'photos/c1/3.jpg',
-      'photos/c1/4.jpg',
-      'photos/c1/5.jpg',
-     'photos/c1/6.jpg',
-     'photos/c1/7.jpg',
-     'photos/c1/8.jpg',
-     'photos/c1/9.jpg',
-     'photos/c1/10.jpg',
-     'photos/c1/11.jpg',
-     'photos/c1/12.jpg',
-     'photos/c1/13.jpg',
-     'photos/c1/14.jpg',
-     'photos/c1/15.jpg',
-     'photos/c1/16.jpg',
-     'photos/c1/17.jpg',
-     'photos/c1/18.jpg',
-     'photos/c1/19.jpg',
-     'photos/c1/20.jpg',
-     'photos/c1/21.jpg',
-     'photos/c1/22.jpg',
-     'photos/c1/23.jpg',
-     'photos/c1/24.jpg',
-     'photos/c1/25.jpg',
-     'photos/c1/26.jpg',
-     'photos/c1/27.jpg',
-     'photos/c1/28.jpg',
-     'photos/c1/29.jpg',
-     'photos/c1/30.jpg',
-     'photos/c1/31.jpg',
-     'photos/c1/32.jpg',
-     'photos/c1/33.jpg',
-     'photos/c1/34.jpg',
-     'photos/c1/35.jpg',
-     'photos/c1/36.jpg',
-     'photos/c1/37.jpg',
-     'photos/c1/38.jpg',
+      'photos/c1/1.jpg','photos/c1/2.jpg','photos/c1/3.jpg','photos/c1/4.jpg',
+      'photos/c1/5.jpg','photos/c1/6.jpg','photos/c1/7.jpg','photos/c1/8.jpg',
+      'photos/c1/9.jpg','photos/c1/10.jpg','photos/c1/11.jpg','photos/c1/12.jpg',
+      'photos/c1/13.jpg','photos/c1/14.jpg','photos/c1/15.jpg','photos/c1/16.jpg',
+      'photos/c1/17.jpg','photos/c1/18.jpg','photos/c1/19.jpg','photos/c1/20.jpg',
+      'photos/c1/21.jpg','photos/c1/22.jpg','photos/c1/23.jpg','photos/c1/24.jpg',
+      'photos/c1/25.jpg','photos/c1/26.jpg','photos/c1/27.jpg','photos/c1/28.jpg',
+      'photos/c1/29.jpg','photos/c1/30.jpg','photos/c1/31.jpg','photos/c1/32.jpg',
+      'photos/c1/33.jpg','photos/c1/34.jpg','photos/c1/35.jpg','photos/c1/36.jpg',
+      'photos/c1/37.jpg','photos/c1/38.jpg'
     ]
   },
   {
     id: 'c2',
     title: 'Комикс 2',
     cover: 'photos/covers/2.jpg',
-    pages: [
-      'photos/c2/1.jpg',
-      'photos/c2/2.jpg',
-      'photos/c2/3.jpg',
-    ]
+    pages: ['photos/c2/1.jpg','photos/c2/2.jpg','photos/c2/3.jpg']
   },
   {
     id: 'c3',
     title: 'Комикс 3',
     cover: 'photos/covers/3.jpg',
-    pages: [ 'photos/c3/1.jpg' ]
+    pages: ['photos/c3/1.jpg']
   },
   {
     id: 'c4',
     title: 'Комикс 4',
     cover: 'photos/covers/4.jpg',
-    pages: [
-      'photos/c4/1.jpg',
-      'photos/c4/2.jpg',
-      'photos/c4/3.jpg',
-    ]
+    pages: ['photos/c4/1.jpg','photos/c4/2.jpg','photos/c4/3.jpg']
   },
   {
     id: 'c5',
     title: 'Комикс 5',
     cover: 'photos/covers/5.jpg',
-    pages: [
-      'photos/c5/1.jpg',
-      'photos/c5/2.jpg',
-      'photos/c5/3.jpg',
-    ]
+    pages: ['photos/c5/1.jpg','photos/c5/2.jpg','photos/c5/3.jpg']
   },
   {
     id: 'c6',
     title: 'Комикс 6',
     cover: 'photos/covers/6.jpg',
-    pages: [
-      'photos/c6/1.jpg',
-      'photos/c6/2.jpg',
-      'photos/c6/3.jpg',
-    ]
+    pages: ['photos/c6/1.jpg','photos/c6/2.jpg','photos/c6/3.jpg']
   },
   {
     id: 'c7',
     title: 'Комикс 7',
     cover: 'photos/covers/7.jpg',
-    pages: [
-      'photos/c7/1.jpg',
-      'photos/c7/2.jpg',
-      'photos/c7/3.jpg',
-    ]
-  },
-  // ... добавьте c4…c10 по образцу
+    pages: ['photos/c7/1.jpg','photos/c7/2.jpg','photos/c7/3.jpg']
+  }
+  // ... добавляйте c8, c9, c10 по образцу
 ];
 
-/* ========================= логика ========================= */
+/* ========================= элементы ========================= */
+const $ = id => document.getElementById(id);
 
-function unlock() {
-  const v = document.getElementById('code').value;
-  if (v === SECRET) {
-    localStorage.setItem('ok', '1');
-    showApp();
-  } else {
-    document.getElementById('err').textContent = 'Неверный код';
-    document.getElementById('code').value = '';
+/* ========================= доступ ========================= */
+function isUnlocked() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+
+    // старый формат '1' считаем просроченным
+    const since = parseInt(raw, 10);
+    if (!since || isNaN(since)) { localStorage.removeItem(STORAGE_KEY); return false; }
+
+    if (Date.now() - since > REMEMBER_MS) {
+      localStorage.removeItem(STORAGE_KEY);
+      return false;
+    }
+
+    if (SLIDING) localStorage.setItem(STORAGE_KEY, String(Date.now()));
+    return true;
+  } catch (e) {
+    return false;
   }
 }
-document.getElementById('code').addEventListener('keydown', e => {
-  if (e.key === 'Enter') unlock();
-});
 
+function unlock() {
+  const input = $('code');
+  if (input.value.trim() === SECRET) {
+    try { localStorage.setItem(STORAGE_KEY, String(Date.now())); } catch (e) {}
+    input.value = '';
+    $('err').textContent = '';
+    showApp();
+  } else {
+    $('err').textContent = 'Неверный код';
+    input.value = '';
+    input.focus();
+  }
+}
+
+$('code').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); unlock(); }
+});
+$('code').addEventListener('input', () => { $('err').textContent = ''; });
+
+/* ========================= приложение ========================= */
 function showApp() {
-  document.getElementById('gate').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
+  $('gate').style.display = 'none';
+  $('app').style.display = 'block';
   buildMenu();
   route();
 }
 
 function buildMenu() {
-  const wrap = document.getElementById('covers');
+  const wrap = $('covers');
   wrap.innerHTML = '';
   COMICS.forEach(c => {
     const el = document.createElement('div');
     el.className = 'cover';
-    el.innerHTML = `
-      <img src="${c.cover}" alt="" loading="lazy">
-      <div class="title">${c.title}</div>
-    `;
+
+    const img = document.createElement('img');
+    img.src = c.cover;
+    img.alt = c.title;
+    img.loading = 'lazy';
+    img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = c.title;
+
+    el.append(img, title);
     el.onclick = () => { location.hash = '#/' + c.id; };
     wrap.appendChild(el);
   });
@@ -286,12 +296,11 @@ function buildMenu() {
 let currentComic = null;
 let currentPage = 0;
 
+/* ========================= роутинг ========================= */
 function route() {
   const hash = location.hash.replace(/^#\/?/, '');
-  if (!hash || hash === 'menu') {
-    showMenuView();
-    return;
-  }
+  if (!hash || hash === 'menu') { showMenuView(); return; }
+
   const comic = COMICS.find(c => c.id === hash);
   if (comic) openComic(comic);
   else showMenuView();
@@ -299,41 +308,94 @@ function route() {
 window.addEventListener('hashchange', route);
 
 function showMenuView() {
-  document.getElementById('menu').style.display = 'block';
-  document.getElementById('reader').style.display = 'none';
+  currentComic = null;
+  $('menu').style.display = 'block';
+  $('reader').style.display = 'none';
 }
 
-function goMenu() { location.hash = '#menu'; }
+function goMenu() {
+  if (location.hash === '#menu' || location.hash === '') showMenuView();
+  else location.hash = '#menu';
+}
 
+/* ========================= читалка ========================= */
 function openComic(comic) {
   currentComic = comic;
-  currentPage = 0;
-  document.getElementById('menu').style.display = 'none';
-  document.getElementById('reader').style.display = 'block';
-  document.getElementById('reader-title').textContent = comic.title;
+  currentPage = Math.min(comic.lastPage || 0, comic.pages.length - 1);
+
+  $('menu').style.display = 'none';
+  $('reader').style.display = 'block';
+  $('reader-title').textContent = comic.title;
+
   renderPage();
+  window.scrollTo(0, 0);
 }
 
 function renderPage() {
   if (!currentComic || !currentComic.pages.length) return;
+
   const total = currentComic.pages.length;
-  document.getElementById('reader-img').src = currentComic.pages[currentPage];
-  document.getElementById('counter').textContent = `${currentPage + 1} из ${total}`;
-  document.getElementById('prev').disabled = currentPage === 0;
-  document.getElementById('next').disabled = currentPage === total - 1;
+  const img = $('reader-img');
+
+  img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+  img.src = currentComic.pages[currentPage];
+  img.alt = currentComic.title + ' — страница ' + (currentPage + 1);
+
+  $('counter').textContent = (currentPage + 1) + ' из ' + total;
+  $('prev').disabled = currentPage === 0;
+  $('next').disabled = currentPage === total - 1;
+
+  currentComic.lastPage = currentPage;   // запоминаем позицию
+
+  // предзагрузка следующей страницы
+  const nextSrc = currentComic.pages[currentPage + 1];
+  if (nextSrc) { const pre = new Image(); pre.src = nextSrc; }
 }
 
 function go(step) {
   if (!currentComic) return;
-  currentPage = Math.min(Math.max(currentPage + step, 0), currentComic.pages.length - 1);
+  const next = currentPage + step;
+  if (next < 0 || next >= currentComic.pages.length) return;
+
+  currentPage = next;
   renderPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Стрелки ← → на клавиатуре
+/* ========================= клавиатура ========================= */
 document.addEventListener('keydown', e => {
-  if (document.getElementById('reader').style.display !== 'block') return;
-  if (e.key === 'ArrowLeft') go(-1);
-  if (e.key === 'ArrowRight') go(1);
+  if ($('reader').style.display !== 'block') return;
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  if (e.key === 'Escape')     { goMenu(); }
 });
 
+/* ========================= свайп на телефоне ========================= */
+let touchX = null, touchY = null;
+const readerImg = $('reader-img');
+
+readerImg.addEventListener('touchstart', e => {
+  const t = e.changedTouches[0];
+  touchX = t.clientX; touchY = t.clientY;
+}, { passive: true });
+
+readerImg.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchX;
+  const dy = t.clientY - touchY;
+  touchX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    go(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+/* ========================= старт ========================= */
+if (isUnlocked()) {
+  showApp();
+} else {
+  $('code').focus();
+}
+</script>
+</body>
+</html>
