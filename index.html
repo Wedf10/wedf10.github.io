@@ -101,11 +101,11 @@
   #err { color: #ff6b6b; margin-top: 14px; height: 20px; font-size: 14px; }
 
   /* ---- Приложение ---- */
-  /* FIX: контейнер сужен под рамку 500px */
+  /* FIX: контейнер снова широкий — как было в исходнике */
   #app {
-    max-width: 540px;
+    max-width: 900px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 24px;
     position: relative;
     z-index: 2;
   }
@@ -178,10 +178,10 @@
   }
   .reader-head h2 { margin: 0; font-size: 18px; font-weight: 500; color: #ffd700; }
 
-  /* ===== FIX: рамка с пропорцией 500 : 1000 ===== */
+  /* ===== FIX: рамка с пропорцией 1000 : 2500 (1 : 2.5) ===== */
   #reader-frame {
-    width: min(500px, 100%, calc((100vh - 240px) * 0.5));
-    aspect-ratio: 500 / 1000;
+    width: min(1000px, 100%, calc((100vh - 240px) / 2.5));
+    aspect-ratio: 1000 / 2500;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -193,7 +193,7 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.65);
   }
 
-  /* ===== FIX: картинка вписывается в рамку без искажений ===== */
+  /* ===== картинка вписывается в рамку без искажений ===== */
   #reader-img {
     max-width: 100%;
     max-height: 100%;
@@ -261,7 +261,7 @@
       <h2 id="reader-title"></h2>
     </div>
 
-    <!-- FIX: обёртка-рамка 500×1000 -->
+    <!-- FIX: обёртка-рамка 1000×2500 -->
     <div id="reader-frame">
       <img id="reader-img" src="" alt="">
     </div>
@@ -427,7 +427,7 @@ function openComic(comic) {
   window.scrollTo(0, 0);
 }
 
-/* ===== FIX: fade-in + preload в обе стороны ===== */
+/* ===== fade-in + preload в обе стороны ===== */
 function renderPage() {
   if (!currentComic || !currentComic.pages.length) return;
   const total = currentComic.pages.length;
