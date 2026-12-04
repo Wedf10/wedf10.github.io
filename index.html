@@ -176,8 +176,8 @@
   /* ===== рамка 500×1000 ===== */
   #reader-frame {
     width: 100%;
-    max-width: 500px;               /* ширина 500 */
-    aspect-ratio: 500 / 1000;       /* пропорция → высота 1000 */
+    max-width: 500px;
+    aspect-ratio: 500 / 1000;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -189,11 +189,11 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.65);
   }
 
-  /* ===== картинка вписывается в рамку без искажений ===== */
+  /* ===== картинка заполняет рамку целиком ===== */
   #reader-img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: fill;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;   /* ← растягивает на всю рамку (с возможным искажением) */
     display: block;
     touch-action: pan-y;
     -webkit-user-select: none; user-select: none;
