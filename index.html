@@ -101,7 +101,14 @@
   #err { color: #ff6b6b; margin-top: 14px; height: 20px; font-size: 14px; }
 
   /* ---- Приложение ---- */
-  #app { max-width: 900px; margin: 0 auto; padding: 24px; position: relative; z-index: 2; }
+  /* FIX: контейнер сужен под рамку 500px */
+  #app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+  }
 
   #menu h1 {
     font-weight: 700; margin-top: 0;
@@ -171,11 +178,11 @@
   }
   .reader-head h2 { margin: 0; font-size: 18px; font-weight: 500; color: #ffd700; }
 
-  /* ===== FIX: фиксированная рамка для страницы ===== */
+  /* ===== FIX: рамка с пропорцией 500 : 1000 ===== */
   #reader-frame {
-    width: 100%;
-    height: calc(100vh - 200px);   /* подгонь, если нужно */
-    min-height: 500px;
+    width: min(500px, 100%, calc((100vh - 240px) * 0.5));
+    aspect-ratio: 500 / 1000;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -186,10 +193,10 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.65);
   }
 
-  /* ===== FIX: картинка всегда вписывается в рамку ===== */
+  /* ===== FIX: картинка вписывается в рамку без искажений ===== */
   #reader-img {
     max-width: 100%;
-    max-height: 70%;
+    max-height: 100%;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -254,7 +261,7 @@
       <h2 id="reader-title"></h2>
     </div>
 
-    <!-- ===== FIX: обёртка вокруг картинки ===== -->
+    <!-- FIX: обёртка-рамка 500×1000 -->
     <div id="reader-frame">
       <img id="reader-img" src="" alt="">
     </div>
@@ -426,7 +433,7 @@ function renderPage() {
   const total = currentComic.pages.length;
   const img = $('reader-img');
 
-  img.classList.remove('loaded');   // скрыть до загрузки
+  img.classList.remove('loaded');
 
   img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
   img.onload  = () => img.classList.add('loaded');
@@ -439,7 +446,6 @@ function renderPage() {
 
   currentComic.lastPage = currentPage;
 
-  // предзагрузка соседних страниц (вперёд и назад)
   [currentPage + 1, currentPage - 1].forEach(i => {
     const src = currentComic.pages[i];
     if (src) { const pre = new Image(); pre.src = src; }
