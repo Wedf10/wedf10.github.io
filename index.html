@@ -19,7 +19,6 @@
     overflow-x: hidden;
   }
 
-  /* ---- Снег ---- */
   #snow {
     position: fixed; inset: 0;
     pointer-events: none;
@@ -40,7 +39,6 @@
     100% { transform: translateY(115vh) rotate(360deg); }
   }
 
-  /* ---- Экран с кодом ---- */
   #gate {
     position: fixed; inset: 0;
     background:
@@ -100,7 +98,6 @@
   }
   #err { color: #ff6b6b; margin-top: 14px; height: 20px; font-size: 14px; }
 
-  /* ---- Приложение ---- */
   #app {
     max-width: 900px;
     margin: 0 auto;
@@ -157,7 +154,6 @@
     position: relative; z-index: 2;
   }
 
-  /* ---- Читалка ---- */
   #reader { display: none; }
   .reader-head {
     display: flex; align-items: center; gap: 12px;
@@ -177,13 +173,14 @@
   }
   .reader-head h2 { margin: 0; font-size: 18px; font-weight: 500; color: #ffd700; }
 
-  /* ===== рамка: крупно, со скроллом, максимум 1000px по ширине ===== */
+  /* ===== рамка 500×1000 ===== */
   #reader-frame {
     width: 100%;
-    max-width: 1000px;
+    max-width: 500px;               /* ширина 500 */
+    aspect-ratio: 500 / 1000;       /* пропорция → высота 1000 */
     margin: 0 auto;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
     background: rgba(0,0,0,0.25);
     border: 2px solid rgba(255,215,0,0.35);
@@ -192,12 +189,14 @@
     box-shadow: 0 8px 30px rgba(0,0,0,0.65);
   }
 
+  /* ===== картинка вписывается в рамку без искажений ===== */
   #reader-img {
-    width: 100%;
-    height: auto;
     max-width: 100%;
-    display: block;
+    max-height: 100%;
+    width: auto;
+    height: auto;
     object-fit: contain;
+    display: block;
     touch-action: pan-y;
     -webkit-user-select: none; user-select: none;
     opacity: 0;
@@ -229,10 +228,8 @@
 </head>
 <body>
 
-<!-- Снег -->
 <div id="snow"></div>
 
-<!-- Экран с кодом -->
 <div id="gate">
   <h2>С Новый год скоро!</h2>
   <p>Введите код доступа</p>
@@ -242,16 +239,13 @@
   <div id="err"></div>
 </div>
 
-<!-- Приложение -->
 <div id="app" style="display:none">
 
-  <!-- Меню с обложками -->
   <div id="menu">
     <h1>🎄 Котокомиксы</h1>
     <div class="covers" id="covers"></div>
   </div>
 
-  <!-- Читалка -->
   <div id="reader">
     <div class="reader-head">
       <button onclick="goMenu()">← Все комиксы</button>
@@ -272,7 +266,6 @@
 </div>
 
 <script>
-/* ========================= настройки ========================= */
 const SECRET = "1234";
 const STORAGE_KEY = "comics_ok";
 const REMEMBER_MS = 60 * 60 * 1000;
@@ -285,18 +278,13 @@ const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
   'font-size="20" text-anchor="middle">картинка не найдена</text></svg>'
 );
 
-/* ============================================================
-   Автоматическая сборка списка страниц.
-   ============================================================ */
 function buildComics(list) {
   return list.map(c => {
     if (c.pages && c.pages.length) return c;
-
     const ext   = c.ext   || 'jpg';
     const start = (c.start !== undefined) ? c.start : 1;
     const pad   = c.pad   || 0;
     const pages = [];
-
     for (let i = 0; i < c.count; i++) {
       const n   = start + i;
       const num = pad ? String(n).padStart(pad, '0') : String(n);
@@ -306,9 +294,6 @@ function buildComics(list) {
   });
 }
 
-/* ============================================================
-   ВАШИ КОМИКСЫ.
-   ============================================================ */
 const COMICS = buildComics([
   { id: 'c1', title: 'Комикс 1', cover: 'photos/covers/1.jpg', dir: 'photos/c1/', count: 38 },
   { id: 'c2', title: 'Комикс 2', cover: 'photos/covers/2.jpg', dir: 'photos/c2/', count: 23 },
@@ -319,10 +304,8 @@ const COMICS = buildComics([
   { id: 'c7', title: 'Комикс 7', cover: 'photos/covers/7.jpg', dir: 'photos/c7/', count: 29 }
 ]);
 
-/* ========================= элементы ========================= */
 const $ = id => document.getElementById(id);
 
-/* ========================= доступ ========================= */
 function isUnlocked() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -357,7 +340,6 @@ $('code').addEventListener('keydown', e => {
 });
 $('code').addEventListener('input', () => { $('err').textContent = ''; });
 
-/* ========================= приложение ========================= */
 function showApp() {
   $('gate').style.display = 'none';
   $('app').style.display = 'block';
@@ -391,7 +373,6 @@ function buildMenu() {
 let currentComic = null;
 let currentPage = 0;
 
-/* ========================= роутинг ========================= */
 function route() {
   const hash = location.hash.replace(/^#\/?/, '');
   if (!hash || hash === 'menu') { showMenuView(); return; }
@@ -412,7 +393,6 @@ function goMenu() {
   else location.hash = '#menu';
 }
 
-/* ========================= читалка ========================= */
 function openComic(comic) {
   currentComic = comic;
   currentPage = Math.min(comic.lastPage || 0, comic.pages.length - 1);
@@ -423,7 +403,6 @@ function openComic(comic) {
   window.scrollTo(0, 0);
 }
 
-/* ===== fade-in + preload в обе стороны ===== */
 function renderPage() {
   if (!currentComic || !currentComic.pages.length) return;
   const total = currentComic.pages.length;
@@ -457,7 +436,6 @@ function go(step) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ========================= клавиатура ========================= */
 document.addEventListener('keydown', e => {
   if ($('reader').style.display !== 'block') return;
   if (e.key === 'ArrowLeft')  { e.preventDefault(); go(-1); }
@@ -465,7 +443,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape')     { goMenu(); }
 });
 
-/* ========================= свайп на телефоне ========================= */
 let touchX = null, touchY = null;
 const readerImg = $('reader-img');
 
@@ -485,7 +462,6 @@ readerImg.addEventListener('touchend', e => {
   }
 }, { passive: true });
 
-/* ========================= снег ========================= */
 function createSnow() {
   const snow = $('snow');
   const flakes = ['❄', '❅', '❆', '•', '✻'];
@@ -503,7 +479,6 @@ function createSnow() {
   }
 }
 
-/* ========================= старт ========================= */
 createSnow();
 if (isUnlocked()) {
   showApp();
