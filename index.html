@@ -223,24 +223,129 @@
   .nav button:disabled { opacity: .35; cursor: default; }
   .nav .counter { color: #b8c5d6; font-size: 14px; font-weight: 500; }
 
-  /* ===== кнопка видео ===== */
+  /* ===== КНОПКА ВИДЕО С ЭФФЕКТАМИ ===== */
+  .video-btn-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 30px 0 45px;
+    position: relative;
+    padding: 30px 0;
+  }
+
+  /* Вращающееся радужное сияние за кнопкой */
+  .video-btn-wrap::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 440px;
+    height: 130px;
+    border-radius: 40px;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      #ffd700 20deg,
+      transparent 40deg,
+      transparent 100deg,
+      #ff6b6b 120deg,
+      transparent 140deg,
+      transparent 200deg,
+      #00ffff 220deg,
+      transparent 240deg,
+      transparent 300deg,
+      #ffd700 320deg,
+      transparent 340deg
+    );
+    filter: blur(18px);
+    animation: rotateRing 4s linear infinite;
+    z-index: 0;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
   .video-btn {
-    display: inline-block;
-    margin: 0 0 20px;
-    padding: 14px 28px;
-    font-size: 16px;
-    font-weight: 600;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #c62828, #ff6b6b);
+    position: relative;
+    z-index: 2;
+    padding: 24px 60px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border: 2px solid #ffd700;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #2a0e1f 0%, #14213d 50%, #0a1628 100%);
     color: #fff;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(198,40,40,0.4);
-    transition: all .2s;
+    font-family: inherit;
+    text-shadow:
+      0 0 8px #ffd700,
+      0 0 16px #ff6b6b,
+      0 0 24px #ff0000;
+    box-shadow:
+      0 0 20px rgba(255,215,0,0.7),
+      0 0 40px rgba(255,107,107,0.5),
+      inset 0 0 20px rgba(255,215,0,0.2);
+    animation: btnPulse 1.8s ease-in-out infinite, btnFlicker 2.5s linear infinite;
+    transition: transform .2s, border-color .2s;
   }
+
   .video-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 22px rgba(255,107,107,0.55);
+    transform: scale(1.08);
+    border-color: #00ffff;
+  }
+  .video-btn:active {
+    transform: scale(1.02);
+  }
+
+  @keyframes rotateRing {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes btnPulse {
+    0%, 100% {
+      box-shadow:
+        0 0 20px rgba(255,215,0,0.7),
+        0 0 40px rgba(255,107,107,0.5),
+        inset 0 0 20px rgba(255,215,0,0.2);
+      transform: scale(1);
+    }
+    50% {
+      box-shadow:
+        0 0 30px rgba(255,215,0,0.9),
+        0 0 60px rgba(255,107,107,0.7),
+        0 0 90px rgba(0,255,255,0.4),
+        inset 0 0 30px rgba(255,215,0,0.4);
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes btnFlicker {
+    0%, 100% {
+      text-shadow:
+        0 0 8px #ffd700,
+        0 0 16px #ff6b6b,
+        0 0 24px #ff0000;
+    }
+    20% {
+      text-shadow:
+        0 0 12px #00ffff,
+        0 0 22px #ffd700,
+        0 0 32px #ff6b6b;
+    }
+    40% {
+      text-shadow:
+        0 0 8px #ffd700,
+        0 0 16px #ff6b6b,
+        0 0 24px #ff0000;
+    }
+    60% {
+      text-shadow:
+        0 0 15px #ff0000,
+        0 0 25px #ffd700,
+        0 0 35px #00ffff;
+    }
   }
 
   /* ===== модальное окно видео ===== */
@@ -287,6 +392,18 @@
 
   @media (max-width: 600px) {
     .video-close { top: 10px; right: 10px; z-index: 10; }
+
+    .video-btn {
+      padding: 18px 32px;
+      font-size: 15px;
+      letter-spacing: 1.5px;
+      border-radius: 16px;
+    }
+    .video-btn-wrap::before {
+      width: 300px;
+      height: 100px;
+      filter: blur(12px);
+    }
   }
 </style>
 </head>
@@ -307,7 +424,11 @@
 
   <div id="menu">
     <h1>🎄 Котокомиксы</h1>
-    <button class="video-btn" onclick="openVideo()">🎬 Что то грядет</button>
+
+    <div class="video-btn-wrap">
+      <button class="video-btn" onclick="openVideo()">Что то грядет</button>
+    </div>
+
     <div class="covers" id="covers"></div>
   </div>
 
