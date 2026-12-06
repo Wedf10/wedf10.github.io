@@ -536,38 +536,26 @@ readerImg.addEventListener('touchend', e => {
 }, { passive: true });
 
 /* ==================== ВИДЕО ==================== */
-// Локальный файл в репозитории (10 МБ — идеально для GitHub Pages)
-const VIDEO_SRC = 'https://youtu.be/q1wM4ZltdCQ';
-
-// Если однажды захочешь YouTube — раскомментируй:
-// const VIDEO_EMBED = 'https://www.youtube.com/embed/XXXXXXXXXXX';
+// YouTube — ролик q1wM4ZltdCQ
+const VIDEO_EMBED = 'https://www.youtube.com/embed/q1wM4ZltdCQ';
 
 function openVideo() {
   const container = $('video-container');
   container.innerHTML = '';
 
-  // --- локальный файл ---
-  const video = document.createElement('video');
-  video.src = VIDEO_SRC;
-  video.controls = true;
-  video.autoplay = true;
-  video.playsInline = true;
-  video.preload = 'auto';
-  container.appendChild(video);
-
-  // --- YouTube (раскомментируй, если используешь вариант с YouTube) ---
-  // const iframe = document.createElement('iframe');
-  // iframe.src = VIDEO_EMBED + '?autoplay=1&rel=0';
-  // iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-  // iframe.allowFullscreen = true;
-  // container.appendChild(iframe);
+  const iframe = document.createElement('iframe');
+  iframe.src = VIDEO_EMBED + '?autoplay=1&rel=0';
+  iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  iframe.allowFullscreen = true;
+  iframe.title = 'Видео';
+  container.appendChild(iframe);
 
   $('video-modal').classList.add('active');
 }
 
 function closeVideo() {
   $('video-modal').classList.remove('active');
-  $('video-container').innerHTML = ''; // останавливает воспроизведение
+  $('video-container').innerHTML = '';
 }
 
 document.addEventListener('keydown', e => {
